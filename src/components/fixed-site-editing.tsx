@@ -254,6 +254,47 @@ export function FixedMediaEditor({ contentKey, value, label, editMode, kind = "I
   </div>;
 }
 
+export function StoryLinkPicker({ contentKey, value, options }: { contentKey: string; value: string; options: { value: string; label: string }[] }) {
+  const [isPending, startTransition] = useTransition();
+  const [saved, setSaved] = useState(false);
+  const router = useRouter();
+
+  const choices = value && !options.some((option) => option.value === value)
+    ? [{ value, label: value }, ...options]
+    : options;
+
+  function handleChange(nextValue: string) {
+    setSaved(false);
+    const formData = new FormData();
+    formData.set("key", contentKey);
+    formData.set("value", nextValue);
+    startTransition(async () => {
+      try {
+        await saveFixedSiteContent(formData);
+        setSaved(true);
+        router.refresh();
+      } catch {
+        setSaved(false);
+      }
+    });
+  }
+
+  return (
+    <div className="admin-editing-ui rounded-lg border border-dashed border-sky-500 bg-sky-50/70 p-3">
+      <label className="block text-xs font-bold text-sky-950">Noticia vinculada
+        <select value={value} onChange={(event) => handleChange(event.target.value)} disabled={isPending} className="mt-2 block w-full rounded-md border border-sky-200 bg-white px-3 py-2 text-sm font-normal text-zinc-900">
+          <option value="">Enlace por defecto</option>
+          {choices.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      </label>
+      <div className="mt-2 min-h-5" aria-live="polite">
+        {isPending && <span className="text-xs font-semibold text-sky-700">Guardando…</span>}
+        {!isPending && saved && <span className="text-xs font-semibold text-green-700">Guardado automáticamente</span>}
+      </div>
+    </div>
+  );
+}
+
 export function StoryCard({
   imageKey,
   image,
@@ -267,6 +308,9 @@ export function StoryCard({
   size,
   sectionId,
   href,
+  linkKey,
+  link,
+  linkOptions,
   wide = false,
 }: {
   imageKey: FixedSiteContentKey;
@@ -281,6 +325,9 @@ export function StoryCard({
   size: "hero" | "side" | "small";
   sectionId?: string;
   href?: string;
+  linkKey?: string;
+  link?: string;
+  linkOptions?: { value: string; label: string }[];
   wide?: boolean;
 }) {
   const aspect = size === "hero" ? "aspect-[16/10] sm:aspect-[16/9]" : size === "side" ? "aspect-[16/9]" : "aspect-[4/3]";
@@ -292,7 +339,7 @@ export function StoryCard({
       <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black via-black/35 to-transparent sm:block" />
     </div>
     <div className={`relative p-4 sm:p-5 lg:p-6 [&_h2]:text-black sm:[&_h2]:text-white [&_p]:text-black sm:[&_p]:text-zinc-200 [&_p:first-child]:text-pink-600 sm:[&_p:first-child]:text-pink-300 ${editMode ? "" : "sm:absolute sm:inset-x-0 sm:bottom-0"}`}>
-      {editMode ? <div className="space-y-2"><FixedText contentKey={labelKey} value={label} editMode label="etiqueta" className="text-xs font-black uppercase tracking-widest text-pink-300" /><FixedText contentKey={titleKey} value={title} editMode label="título" as="h2" className={`${titleClass} font-black leading-[0.95] text-white`} />{bodyKey && <FixedText contentKey={bodyKey} value={body ?? ""} editMode label="bajada" multiline className="text-sm text-zinc-200" />}</div> : <><p className="text-xs font-black uppercase tracking-widest text-pink-300">{label}</p><h2 className={`${titleClass} mt-2 font-black leading-[0.95] text-white`}>{title}</h2>{body && <p className="mt-3 max-w-2xl text-sm leading-5 text-zinc-200">{body}</p>}</>}
+      {editMode ? <div className="space-y-2"><FixedText contentKey={labelKey} value={label} editMode label="etiqueta" className="text-xs font-black uppercase tracking-widest text-pink-300" /><FixedText contentKey={titleKey} value={title} editMode label="título" as="h2" className={`${titleClass} font-black leading-[0.95] text-white`} />{bodyKey && <FixedText contentKey={bodyKey} value={body ?? ""} editMode label="bajada" multiline className="text-sm text-zinc-200" />}{linkKey && <StoryLinkPicker contentKey={linkKey} value={link ?? ""} options={linkOptions ?? []} />}</div> : <><p className="text-xs font-black uppercase tracking-widest text-pink-300">{label}</p><h2 className={`${titleClass} mt-2 font-black leading-[0.95] text-white`}>{title}</h2>{body && <p className="mt-3 max-w-2xl text-sm leading-5 text-zinc-200">{body}</p>}</>}
     </div>
     <FixedMediaEditor contentKey={imageKey} value={image} label="imagen" editMode={editMode} />
   </article>;

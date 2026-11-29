@@ -6,24 +6,20 @@ import { auth } from "@/auth";
 import { SiteEditModeControl, StoryCard } from "@/components/fixed-site-editing";
 import { prisma } from "@/lib/prisma";
 import { fixedSiteContent, type FixedSiteContentKey } from "@/lib/site-content";
+import type { SiteSectionSlug } from "@/lib/site-sections";
 
-const sectionStories = {
-  masculino: ["section.masculino.one", "section.masculino.two", "section.masculino.three"],
-  femenino: ["section.femenino.one", "section.femenino.two", "section.femenino.three"],
-  f1: ["section.f1.one", "section.f1.two", "section.f1.three"],
+const sectionStories: Partial<Record<SiteSectionSlug, readonly string[]>> = {
   seleccion: ["section.seleccion.one", "section.seleccion.two", "section.seleccion.three"],
-} as const;
+};
 
-export type SiteSectionSlug = "masculino" | "femenino" | "f1" | "seleccion";
-
-async function SectionContent({ slug }: { slug: SiteSectionSlug }) {
+async function SectionContent({ slug, teamSlug }: { slug: SiteSectionSlug; teamSlug?: string }) {
   await connection();
 
   const [session, settings, savedContent, publishedPosts] = await Promise.all([
     auth(),
     prisma.siteSettings.findUnique({ where: { id: "global" } }),
     prisma.siteContent.findMany(),
-    prisma.post.findMany({ where: { status: "PUBLISHED", category: { slug } }, orderBy: { publishedAt: "desc" }, include: { category: true } }),
+    prisma.post.findMany({ where: { status: "PUBLISHED", category: { slug }, ...(teamSlug ? { team: { slug: teamSlug } } : {}) }, orderBy: { publishedAt: "desc" }, include: { category: true } }),
   ]);
   const savedByKey = new Map(savedContent.map((item) => [item.key, item.value]));
   const text = (key: FixedSiteContentKey) => savedByKey.get(key) ?? fixedSiteContent[key].value;
@@ -34,7 +30,7 @@ async function SectionContent({ slug }: { slug: SiteSectionSlug }) {
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
       {isSuperAdmin && <SiteEditModeControl enabled={editMode} />}
       <div className="grid gap-5 md:grid-cols-2">
-        {sectionStories[slug].map((prefix, index) => {
+        {(sectionStories[slug] ?? []).map((prefix, index) => {
           const story = prefix.split(".").pop() ?? "one";
           const imageKey = `${prefix}.image` as FixedSiteContentKey;
           const labelKey = `${prefix}.label` as FixedSiteContentKey;
@@ -48,6 +44,6 @@ async function SectionContent({ slug }: { slug: SiteSectionSlug }) {
   </section>;
 }
 
-export function SectionPage({ slug }: { slug: SiteSectionSlug }) {
-  return <SectionContent slug={slug} />;
+export function SectionPage({ slug, teamSlug }: { slug: SiteSectionSlug; teamSlug?: string }) {
+  return <SectionContent slug={slug} teamSlug={teamSlug} />;
 }

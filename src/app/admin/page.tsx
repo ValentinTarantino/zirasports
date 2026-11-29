@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { auth } from "@/auth";
 import AdminSignOut from "@/components/admin-sign-out";
 
+export const dynamic = "force-dynamic";
+
 const modules = [
   { href: "/admin", label: "Resumen", icon: "⌂" },
   { href: "/admin/posts", label: "Noticias", icon: "▤" },

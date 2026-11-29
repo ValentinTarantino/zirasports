@@ -1,7 +1,6 @@
-import { SectionPage } from "@/components/section-page";
-import SectionLoading from "@/components/section-loading";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { legacySectionRedirects } from "@/lib/site-sections";
 
-export default function F1Page() {
-  return <Suspense fallback={<SectionLoading />}><SectionPage slug="f1" /></Suspense>;
+export default function F1Redirect() {
+  redirect(legacySectionRedirects.f1);
 }

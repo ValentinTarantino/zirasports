@@ -2,15 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import AdminEditToolsFooter from "@/components/admin-edit-tools-footer";
+import { siteSections } from "@/lib/site-sections";
 
 const logoPath = "/brand/MINIATURA_F1_ALL_BOYS_20261002_003446_0000.png";
-
-const sections = [
-  { href: "/masculino", label: "Masculino" },
-  { href: "/femenino", label: "Femenino" },
-  { href: "/f1", label: "Fórmula 1" },
-  { href: "/seleccion", label: "Selección Argentina" },
-] as const;
 
 const networks = [
   { label: "Instagram", account: "@zirasports_oficial", href: "https://www.instagram.com/ZIRASPORTS_OFICIAL/?hl=en", icon: <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></> },
@@ -19,11 +13,11 @@ const networks = [
 ] as const;
 
 export default function SiteFooter() {
-  return <footer className="relative isolate overflow-hidden bg-[#08080a] text-white">
+  return <footer className="relative isolate overflow-hidden bg-gradient-to-r from-violet-900 via-purple-900 to-indigo-900 text-white">
     <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
       <div className="relative grid gap-10 py-12 sm:py-14 lg:grid-cols-[0.85fr_1.4fr] lg:gap-16 lg:py-16">
         <div className="relative flex items-center gap-5">
-          <Link href="/" aria-label="Volver al inicio de Zirasports" className="group relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full border border-white/25 bg-zinc-900 shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition group-hover:border-pink-300">
+          <Link href="/" aria-label="Volver al inicio de Zirasports" className="group relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-full border border-white/25 bg-gradient-to-br from-violet-800 via-purple-800 to-indigo-800 shadow-[0_8px_32px_rgba(0,0,0,0.45)] transition group-hover:border-pink-300">
             <Image src={logoPath} alt="Logo de Zirasports" fill sizes="76px" quality={100} className="object-cover" />
           </Link>
           <div>
@@ -51,7 +45,7 @@ export default function SiteFooter() {
       <div className="flex flex-col gap-5 border-y border-white/10 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-[10px] font-black uppercase tracking-[0.22em] text-zinc-600">Secciones</div>
         <nav aria-label="Secciones del sitio" className="flex flex-wrap gap-x-7 gap-y-3">
-          {sections.map((section) => <Link key={section.href} href={section.href} className="text-sm font-semibold text-zinc-400 transition-colors hover:text-white">{section.label}</Link>)}
+          {siteSections.map((section) => <Link key={section.href} href={section.href} className="text-sm font-semibold text-zinc-400 transition-colors hover:text-white">{section.label}</Link>)}
         </nav>
       </div>
 

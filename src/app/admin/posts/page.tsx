@@ -21,7 +21,7 @@ async function publishPost(formData: FormData) {
   if (!id) return;
   await prisma.post.update({ where: { id }, data: { status: "PUBLISHED", publishedAt: new Date() } });
   revalidatePath("/admin/posts");
-  for (const path of ["/masculino", "/femenino", "/f1", "/seleccion"]) revalidatePath(path);
+  for (const path of ["/liga-argentina", "/liga-espanola", "/seleccion"]) revalidatePath(path);
 }
 
 async function PostsContent() {

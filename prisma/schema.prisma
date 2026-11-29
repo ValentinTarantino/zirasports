@@ -150,9 +150,11 @@ model Post {
   categoryId   String
   authorId     String
   editorId     String?
+  teamId       String?
   category     Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   author       User         @relation("PostAuthor", fields: [authorId], references: [id], onDelete: Restrict)
   editor       User?        @relation("PostEditor", fields: [editorId], references: [id], onDelete: SetNull)
+  team         Team?        @relation(fields: [teamId], references: [id], onDelete: SetNull)
   layout       PostLayout?
   media        Media[]
   createdAt    DateTime     @default(now())
@@ -160,6 +162,41 @@ model Post {
 
   @@index([status, publishedAt])
   @@index([categoryId, status])
+  @@index([teamId])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  espnId      Int?
+  logoUrl     String?
+  liga        String   @default("Argentina")
+  division    String   @default("Primera A")
+  isActive    Boolean  @default(true)
+  posts       Post[]
+  players     Player[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([liga, division])
+}
+
+model Player {
+  id          String   @id @default(cuid())
+  teamId      String
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name        String
+  position    String?
+  photoUrl    String?
+  isInjured   Boolean  @default(false)
+  isStarter   Boolean  @default(true)
+  isStaff     Boolean  @default(false)
+  lineupOrder Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([teamId])
 }
 
 model PostLayout {

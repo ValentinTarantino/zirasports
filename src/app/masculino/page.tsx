@@ -1,7 +1,6 @@
-import { SectionPage } from "@/components/section-page";
-import SectionLoading from "@/components/section-loading";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { legacySectionRedirects } from "@/lib/site-sections";
 
-export default function MasculinoPage() {
-  return <Suspense fallback={<SectionLoading />}><SectionPage slug="masculino" /></Suspense>;
+export default function MasculinoRedirect() {
+  redirect(legacySectionRedirects.masculino);
 }
