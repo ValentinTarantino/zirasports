@@ -44,7 +44,7 @@ async function HomeContent() {
     titleKey: `${sectionContentPrefixes[section.slug]}.one.title`,
     linkKey: `${sectionContentPrefixes[section.slug]}.one.link`,
     fallbackHref: `/noticia/${section.slug}/one`,
-  })) as const;
+  }) as const);
   const generalSuffixes = ["one", "two", "three"] as const;
   const generalStories = siteSections.map((section, index) => {
     const suffix = generalSuffixes[index] ?? "one";
@@ -55,7 +55,7 @@ async function HomeContent() {
       titleKey: `home.general.${suffix}.title`,
       bodyKey: `home.general.${suffix}.body`,
       linkKey: `home.general.${suffix}.link`,
-    };
+    } as const;
   });
 
   return <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
