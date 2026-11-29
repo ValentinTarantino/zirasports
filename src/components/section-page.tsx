@@ -4,6 +4,7 @@ import Image from "next/image";
 import { connection } from "next/server";
 import { auth } from "@/auth";
 import { SiteEditModeControl, StoryCard } from "@/components/fixed-site-editing";
+import PostInlineText from "@/components/post-inline-text";
 import { prisma } from "@/lib/prisma";
 import { fixedSiteContent, type FixedSiteContentKey } from "@/lib/site-content";
 import type { SiteSectionSlug } from "@/lib/site-sections";
@@ -38,7 +39,24 @@ async function SectionContent({ slug, teamSlug }: { slug: SiteSectionSlug; teamS
           const bodyKey = `${prefix}.body` as FixedSiteContentKey;
           return <StoryCard key={prefix} imageKey={imageKey} image={text(imageKey)} labelKey={labelKey} label={text(labelKey)} titleKey={titleKey} title={text(titleKey)} bodyKey={bodyKey} body={text(bodyKey)} editMode={editMode} size={index === 0 ? "hero" : "side"} wide={index === 0} href={`/noticia/${slug}/${story}`} />;
         })}
-          {publishedPosts.map((post) => { const image = typeof post.content === "object" && post.content !== null && "image" in post.content && typeof post.content.image === "string" ? post.content.image : "/brand/MINIATURA_F1_ALL_BOYS_20261002_003446_0000.png"; return <Link key={post.id} href={`/noticia/${slug}/${post.slug}`} className="group relative block aspect-[16/9] overflow-hidden rounded-xl bg-zinc-900 text-white transition hover:-translate-y-1 hover:shadow-lg"><Image src={image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover transition-transform duration-500 group-hover:scale-105" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><p className="text-xs font-black uppercase tracking-widest text-pink-300">{post.category.name}</p><h2 className="mt-2 text-xl font-black leading-tight text-white sm:text-2xl">{post.title}</h2>{post.excerpt && <p className="mt-3 text-sm leading-5 text-zinc-200">{post.excerpt}</p>}</div></Link>; })}
+        {publishedPosts.map((post) => {
+          const image = typeof post.content === "object" && post.content !== null && "image" in post.content && typeof post.content.image === "string" ? post.content.image : "/brand/MINIATURA_F1_ALL_BOYS_20261002_003446_0000.png";
+          if (editMode) {
+            return <div key={post.id} className="overflow-hidden rounded-xl bg-zinc-900 text-white ring-2 ring-sky-400">
+              <div className="relative aspect-[16/9] overflow-hidden">
+                <Image src={image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+                <p className="absolute bottom-4 left-5 text-xs font-black uppercase tracking-widest text-pink-300">{post.category.name}</p>
+              </div>
+              <div className="space-y-2 p-4">
+                <PostInlineText id={post.id} name="title" value={post.title} label="título" editMode as="h2" className="text-xl font-black leading-tight text-white sm:text-2xl" />
+                <PostInlineText id={post.id} name="excerpt" value={post.excerpt ?? ""} label="subtítulo / resumen" editMode multiline className="text-sm leading-5 text-zinc-200" />
+                <PostInlineText id={post.id} name="image" value={image} label="portada (URL de imagen)" editMode className="text-sm text-zinc-200" />
+              </div>
+            </div>;
+          }
+          return <Link key={post.id} href={`/noticia/${slug}/${post.slug}`} className="relative block aspect-[16/9] overflow-hidden rounded-xl bg-zinc-900 text-white"><Image src={image} alt={post.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" /><div className="absolute inset-x-0 bottom-0 p-5"><p className="text-xs font-black uppercase tracking-widest text-pink-300">{post.category.name}</p><h2 className="mt-2 text-xl font-black leading-tight text-white sm:text-2xl">{post.title}</h2>{post.excerpt && <p className="mt-3 text-sm leading-5 text-zinc-200">{post.excerpt}</p>}</div></Link>;
+        })}
       </div>
     </div>
   </section>;

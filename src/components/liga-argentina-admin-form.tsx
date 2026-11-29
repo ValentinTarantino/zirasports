@@ -55,7 +55,7 @@ export function LigaArgentinaAdminForm({ categories, teams }: LigaArgentinaAdmin
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-4 z-50 rounded-lg bg-violet-950 px-4 py-2 text-sm font-bold text-white shadow-lg hover:bg-violet-900 transition-colors"
+        className="fixed bottom-20 right-4 z-50 rounded-lg bg-violet-950 px-4 py-2 text-sm font-bold text-white shadow-lg hover:bg-violet-900 transition-colors"
       >
         + Crear noticia
       </button>

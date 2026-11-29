@@ -335,7 +335,7 @@ export function StoryCard({
   return <article id={sectionId} className={`group relative overflow-hidden rounded-xl bg-white text-black sm:bg-zinc-900 sm:text-white ${wide ? "md:col-span-2" : ""} ${editMode ? "ring-2 ring-sky-400" : ""}`}>
     {!editMode && href && <Link href={href} aria-label={`Ver ${title}`} className="absolute inset-0 z-10" />}
     <div className={`relative ${aspect}`}>
-      {image ? <Image src={image} alt={title} fill sizes={size === "hero" ? "(max-width: 1024px) 100vw, 70vw" : "(max-width: 1024px) 100vw, 30vw"} loading={size === "hero" ? "eager" : "lazy"} className="object-cover transition-transform duration-500 group-hover:scale-105" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-700 to-zinc-950" />}
+      {image ? <Image src={image} alt={title} fill sizes={size === "hero" ? "(max-width: 1024px) 100vw, 70vw" : "(max-width: 1024px) 100vw, 30vw"} loading={size === "hero" ? "eager" : "lazy"} className="object-cover" /> : <div className="absolute inset-0 bg-gradient-to-br from-zinc-800 via-zinc-700 to-zinc-950" />}
       <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-t from-black via-black/35 to-transparent sm:block" />
     </div>
     <div className={`relative p-4 sm:p-5 lg:p-6 [&_h2]:text-black sm:[&_h2]:text-white [&_p]:text-black sm:[&_p]:text-zinc-200 [&_p:first-child]:text-pink-600 sm:[&_p:first-child]:text-pink-300 ${editMode ? "" : "sm:absolute sm:inset-x-0 sm:bottom-0"}`}>
